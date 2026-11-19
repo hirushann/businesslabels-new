@@ -51,7 +51,7 @@ export default async function CategorySubnav({
 
           return (
             <Link
-              key={category.id}
+              key={href}
               href={href}
               className="group flex flex-col items-center justify-center gap-3 md:gap-6 rounded-xl border border-line bg-white px-2 py-4 md:px-4 md:py-6 shadow-[2px_4px_20px_0px_rgba(109,109,120,0.1)] transition-colors hover:border-brand hover:bg-brand-soft h-[220px] sm:h-[260px] md:h-[280px]"
             >

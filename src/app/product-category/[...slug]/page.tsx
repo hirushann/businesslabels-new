@@ -15,6 +15,7 @@ import {
   categoryCanonicalUrlsById,
   categoryName,
   categoryPublicPath,
+  categoryRouteSlug,
   categorySlug,
   fetchCategoryGroups,
   findCategoryById,
@@ -301,11 +302,32 @@ export async function ProductCategoryPage({
 
   const archiveChildren = resolved ? archiveChildrenForNavigation(resolved.archive) : [];
   const imagesByIdentity = categoryImagesByIdentity(categoryGroups);
+  // Subcategories created in the admin exist in the category tree but have no
+  // archive term, so the resolver omits them. Append those so they stay
+  // reachable; their pages render through the tree fallback lookup.
+  const archiveIdentityIds = new Set(
+    (resolved?.archive.children ?? []).map((child) => child.identity_id),
+  );
+  const treeOnlyChildren = resolved?.archive.identity_id
+    ? (findCategoryById(categoryGroups, resolved.archive.identity_id)?.category.children ?? [])
+        .filter((child) => child.count > 0 && !archiveIdentityIds.has(child.id))
+    : [];
+  // Keyed by node: tree ids and archive term ids are separate id spaces.
+  const treeOnlyChildUrls = new Map(
+    treeOnlyChildren.map((child) => [
+      child,
+      child.canonical_urls?.[locale] ||
+        `${resolved!.archive.canonical_url}/${encodeURIComponent(categoryRouteSlug(child, locale))}`,
+    ] as const),
+  );
   const childNodes = route.virtual
     ? virtualChildren
     : fallbackLookup
       ? fallbackLookup.category.children ?? []
-      : archiveChildren.map((child) => asCategoryNode(child, imagesByIdentity));
+      : [
+          ...archiveChildren.map((child) => asCategoryNode(child, imagesByIdentity)),
+          ...treeOnlyChildren,
+        ];
   const childUrls = new Map(
     route.virtual
       ? virtualChildren.flatMap((child) => {
@@ -387,7 +409,7 @@ export async function ProductCategoryPage({
             subcategories={childNodes}
             ancestors={ancestorNodes}
             locale={locale}
-            hrefForCategory={(category) => childUrls.get(category.id) ?? route.virtual?.paths[locale] ?? resolved?.archive.canonical_url ?? "/product"}
+            hrefForCategory={(category) => treeOnlyChildUrls.get(category) ?? childUrls.get(category.id) ?? route.virtual?.paths[locale] ?? resolved?.archive.canonical_url ?? "/product"}
           />
 
           <div className="flex flex-col gap-6">
