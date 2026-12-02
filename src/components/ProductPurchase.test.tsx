@@ -333,14 +333,15 @@ describe("ProductPurchase packaging & quantity component tests", () => {
     expect(screen.getAllByText("24 rollen bestellen")[0]).toBeDefined();
   });
 
-  it("disables Add to Cart buttons when product state is not active", () => {
-    render(
+  it("disables Add to Cart buttons and hides delivery time when product state is not active", () => {
+    const { container } = render(
       <ProductPurchase
         id="inactive-1"
         name="Inactive Labelprinter"
         price={249}
         inStock={true}
         stock={10}
+        deliveryDatesInStock={1}
         state="inactive"
         packingGroup={null}
         allowSingulars={false}
@@ -358,16 +359,19 @@ describe("ProductPurchase packaging & quantity component tests", () => {
     }
     expect(mockAddItem).not.toHaveBeenCalled();
     expect(mockOpenCart).not.toHaveBeenCalled();
+    expect(container.textContent).not.toContain("Bestel nu");
+    expect(container.textContent).not.toContain("verstuurd");
   });
 
-  it("enables Add to Cart buttons when product state is active", () => {
-    render(
+  it("enables Add to Cart buttons and shows delivery time when product state is active", () => {
+    const { container } = render(
       <ProductPurchase
         id="active-1"
         name="Active Labelprinter"
         price={249}
         inStock={true}
         stock={10}
+        deliveryDatesInStock={1}
         state="active"
         packingGroup={null}
         allowSingulars={false}
@@ -377,8 +381,31 @@ describe("ProductPurchase packaging & quantity component tests", () => {
 
     const button = screen.getAllByText("In winkelwagen")[0].closest("button") as HTMLButtonElement;
     expect(button.disabled).toBe(false);
+    expect(container.textContent).toContain("Bestel nu");
     fireEvent.click(button);
     expect(mockAddItem).toHaveBeenCalledTimes(1);
     expect(mockOpenCart).toHaveBeenCalledTimes(1);
+  });
+
+  it("hides delivery time for end-of-life products", () => {
+    const { container } = render(
+      <ProductPurchase
+        id="eol-1"
+        name="EOL Labelprinter"
+        price={249}
+        inStock={false}
+        stock={0}
+        deliveryDatesNoStock={100}
+        state="active"
+        packingGroup={null}
+        allowSingulars={false}
+        isLabelProduct={false}
+      />
+    );
+
+    const button = screen.getAllByText("In winkelwagen")[0].closest("button") as HTMLButtonElement;
+    expect(button.disabled).toBe(true);
+    expect(container.textContent).not.toContain("Bestel nu");
+    expect(container.textContent).not.toContain("verstuurd");
   });
 });

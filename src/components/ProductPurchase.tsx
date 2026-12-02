@@ -1223,12 +1223,14 @@ export default function ProductPurchase({
         </div>
 
         {/* Shipping Notice */}
-        <ShippingNoticeBanner
-          stock={stock}
-          inStock={inStock}
-          delivery_dates_in_stock={deliveryDatesInStock}
-          delivery_dates_no_stock={deliveryDatesNoStock}
-        />
+        {canOrder && (
+          <ShippingNoticeBanner
+            stock={stock}
+            inStock={inStock}
+            delivery_dates_in_stock={deliveryDatesInStock}
+            delivery_dates_no_stock={deliveryDatesNoStock}
+          />
+        )}
 
         {/* Need Help Section with Custom Icons */}
         <div className="flex flex-col gap-4">
