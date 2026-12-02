@@ -4,6 +4,7 @@ import { fetchCategoryGroups, categoryPublicPath, type CategoryNode } from '@/li
 import { getAccessoryCategoryPath } from '@/lib/routes/accessoryCategories';
 import { getLabelCategoryPath } from '@/lib/routes/labelCategories';
 import { isDevelopmentMode } from '@/lib/seo/indexing';
+import { isProductActive } from '@/lib/utils/delivery';
 
 // Define the API base URL
 const baseUrl = process.env.BBNL_API_BASE_URL || 'http://localhost:8000';
@@ -32,6 +33,7 @@ export type SitemapApiItem = {
   locale_slugs?: Partial<Record<Locale, string>>;
   translations?: SitemapTranslation[];
   updated_at?: string;
+  state?: string | null;
 };
 
 export function localizedSitemapSlug(item: SitemapApiItem, locale: Locale): string | null {
@@ -287,6 +289,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   // Add Products
   products.forEach((product) => {
+    if (!isProductActive(product.state)) return;
     const rawNl = cleanSlug(localizedSitemapSlug(product, 'nl'));
     const rawEn = cleanSlug(localizedSitemapSlug(product, 'en'));
     const nlSlug = rawNl || rawEn;
@@ -364,6 +367,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   // Add Group Products
   groupProducts.forEach((groupProduct) => {
+    if (!isProductActive(groupProduct.state)) return;
     const rawNl = cleanSlug(localizedSitemapSlug(groupProduct, 'nl'));
     const rawEn = cleanSlug(localizedSitemapSlug(groupProduct, 'en'));
     const nlSlug = rawNl || rawEn;

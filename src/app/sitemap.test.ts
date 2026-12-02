@@ -39,7 +39,17 @@ describe('sitemap generation', () => {
         return Promise.resolve(new Response(JSON.stringify({ data: [{ slug: 'sample-mat', updated_at: '2026-01-01' }] })));
       }
       if (urlStr.includes('/api/products')) {
-        return Promise.resolve(new Response(JSON.stringify({ data: [{ slug: 'sample-prod', updated_at: '2026-01-01' }] })));
+        return Promise.resolve(
+          new Response(
+            JSON.stringify({
+              data: [
+                { slug: 'sample-prod', state: 'active', updated_at: '2026-01-01' },
+                { slug: 'inactive-prod', state: 'inactive', updated_at: '2026-01-01' },
+                { slug: 'draft-prod', state: 'draft', updated_at: '2026-01-01' },
+              ],
+            }),
+          ),
+        );
       }
       if (urlStr.includes('/api/printers')) {
         return Promise.resolve(new Response(JSON.stringify({ data: [{ slug: 'sample-printer', updated_at: '2026-01-01' }] })));
@@ -54,7 +64,16 @@ describe('sitemap generation', () => {
         return Promise.resolve(new Response(JSON.stringify({ data: [{ slug: 'custom-cms-page', updated_at: '2026-01-01' }] })));
       }
       if (urlStr.includes('/api/group-products')) {
-        return Promise.resolve(new Response(JSON.stringify({ data: [{ slug: 'sample-group-prod', updated_at: '2026-01-01' }] })));
+        return Promise.resolve(
+          new Response(
+            JSON.stringify({
+              data: [
+                { slug: 'sample-group-prod', state: 'active', updated_at: '2026-01-01' },
+                { slug: 'inactive-group-prod', state: 'inactive', updated_at: '2026-01-01' },
+              ],
+            }),
+          ),
+        );
       }
       if (urlStr.includes('/api/faq')) {
         return Promise.resolve(new Response(JSON.stringify({ data: [{ slugs: { nl: 'sample-faq-nl', en: 'sample-faq-en' }, updated_at: '2026-01-01' }] })));
@@ -89,6 +108,14 @@ describe('sitemap generation', () => {
     // Dynamic products and materials
     expect(urls).toContain('https://businesslabels.nl/product/sample-prod');
     expect(urls).toContain('https://businesslabels.nl/en/product/sample-prod');
+    expect(urls).not.toContain('https://businesslabels.nl/product/inactive-prod');
+    expect(urls).not.toContain('https://businesslabels.nl/en/product/inactive-prod');
+    expect(urls).not.toContain('https://businesslabels.nl/product/draft-prod');
+    expect(urls).not.toContain('https://businesslabels.nl/en/product/draft-prod');
+    expect(urls).toContain('https://businesslabels.nl/product/sample-group-prod');
+    expect(urls).toContain('https://businesslabels.nl/en/product/sample-group-prod');
+    expect(urls).not.toContain('https://businesslabels.nl/product/inactive-group-prod');
+    expect(urls).not.toContain('https://businesslabels.nl/en/product/inactive-group-prod');
     expect(urls).toContain('https://businesslabels.nl/material/sample-mat');
     expect(urls).toContain('https://businesslabels.nl/en/material/sample-mat');
 
