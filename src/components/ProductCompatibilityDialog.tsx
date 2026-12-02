@@ -22,6 +22,7 @@ import { getPrinterPath } from '@/lib/routes/printers';
 import type { ProductWarrantyData } from '@/components/ProductCard';
 import { normalizeWarrantyOptions, type NormalizedWarrantyOption as WarrantyOption } from '@/lib/warranty/localize';
 import WarrantyDialogContent from '@/components/WarrantyDialogContent';
+import { isProductActive } from '@/lib/utils/delivery';
 
 type ProductCompatibilityDialogProps = {
   productId?: number | string | null;
@@ -38,6 +39,7 @@ type ProductCompatibilityDialogProps = {
   packingGroup?: number | null;
   allowSingulars?: boolean | null;
   warranty?: ProductWarrantyData | null;
+  productState?: string | null;
 };
 
 type CompatibilityResult = {
@@ -164,10 +166,12 @@ export default function ProductCompatibilityDialog({
   packingGroup = null,
   allowSingulars = null,
   warranty = null,
+  productState,
 }: ProductCompatibilityDialogProps) {
   const t = useTranslations();
   const locale = useLocale();
   const { addItem, openCart } = useCart();
+  const canOrder = isProductActive(productState);
   const [open, setOpen] = useState(false);
   const [isWarrantyDialogOpen, setIsWarrantyDialogOpen] = useState(false);
   const warrantyDialogHandledRef = useRef(false);
@@ -277,7 +281,7 @@ export default function ProductCompatibilityDialog({
   };
 
   const handleAddToCart = () => {
-    if (!productId && !productSku) return;
+    if (!canOrder || (!productId && !productSku)) return;
 
     if (hasWarrantyOptions) {
       setOpen(false);
@@ -422,7 +426,8 @@ export default function ProductCompatibilityDialog({
                   <button
                     type="button"
                     onClick={handleAddToCart}
-                    className="inline-flex h-10 w-full shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-full bg-brand px-5 text-xs font-black text-white shadow-sm transition-all duration-200 hover:bg-brand-hover hover:shadow-md active:scale-95 sm:w-auto"
+                    disabled={!canOrder}
+                    className="inline-flex h-10 w-full shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-full bg-brand px-5 text-xs font-black text-white shadow-sm transition-all duration-200 hover:bg-brand-hover hover:shadow-md active:scale-95 disabled:cursor-not-allowed disabled:bg-zinc-300 disabled:hover:bg-zinc-300 disabled:active:scale-100 sm:w-auto"
                   >
                     <ShoppingCart className="size-3.5" />
                     {t('product.addToCart')}

@@ -232,6 +232,7 @@ type ProductDetail = {
   slug?: string | null;
   sku?: string | null;
   article_number?: string | null;
+  state?: string | null;
   price?: number | null;
   original_price?: number | null;
   stock?: NumericLike;
@@ -1467,6 +1468,7 @@ export default async function SingleProductPage({
               isLabelProduct={isLabelProduct}
               isPrinter={isPrinterProduct}
               properties={product?.properties}
+              state={product?.state}
             />
 
             {showCompatibilityCta ? (
@@ -1499,6 +1501,7 @@ export default async function SingleProductPage({
                       packingGroup={product.packing_group != null ? Number(product.packing_group) : null}
                       allowSingulars={normalizeBoolean(product.allow_singulars)}
                       warranty={product.warranty}
+                      productState={product.state}
                     />
                   </div>
                 </div>

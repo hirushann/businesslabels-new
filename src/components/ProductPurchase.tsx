@@ -4,7 +4,7 @@ import { useState, useMemo, useEffect, useRef, useCallback } from "react";
 import type { ProductRouteType } from "@/components/ProductCard";
 import { buildCartItemKey, useCart } from "@/components/CartProvider";
 import { useWishlist } from "@/components/WishlistProvider";
-import { getEffectiveDeliveryDays, getExpectedDeliveryMessage, isDeliverableInStock, isEndOfLife } from "@/lib/utils/delivery";
+import { getEffectiveDeliveryDays, getExpectedDeliveryMessage, isDeliverableInStock, isEndOfLife, isProductActive } from "@/lib/utils/delivery";
 import Link from "next/link";
 import { toast } from "sonner";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -103,6 +103,7 @@ type ProductPurchaseProps = {
   isLabelProduct?: boolean | null;
   isPrinter?: boolean | null;
   properties?: unknown;
+  state?: string | null;
 };
 
 
@@ -213,6 +214,7 @@ export default function ProductPurchase({
   isLabelProduct,
   isPrinter: isPrinterProp,
   properties,
+  state,
 }: ProductPurchaseProps) {
   const { addItem, openCart, isCartOpen } = useCart();
   const t = useTranslations();
@@ -487,7 +489,8 @@ export default function ProductPurchase({
         : t("product.outOfStock");
   const stockBadgeClass = endOfLife ? "bg-red-600" : isBackorder ? "bg-amber-400" : resolvedInStock ? "bg-success" : "bg-zinc-400";
   const stockBadgeTextClass = isBackorder ? "text-neutral-900" : "text-white";
-  const canOrder = resolvedInStock || isBackorder;
+  const activeState = isProductActive(state);
+  const canOrder = activeState && (resolvedInStock || isBackorder);
 
   const discountPercentage =
     hasPrice && hasOriginalPrice

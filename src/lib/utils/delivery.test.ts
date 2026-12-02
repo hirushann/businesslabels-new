@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getAvailableDeliveryDates, getEffectiveDeliveryDays, getExpectedDeliveryMessage, getStockStatus, isDeliverableInStock, isEndOfLife } from "./delivery";
+import { getAvailableDeliveryDates, getEffectiveDeliveryDays, getExpectedDeliveryMessage, getStockStatus, isDeliverableInStock, isEndOfLife, isProductActive } from "./delivery";
 
 describe("delivery lead times", () => {
   it("returns no estimate for missing backend data without replacing zero", () => {
@@ -20,6 +20,17 @@ describe("delivery lead times", () => {
     expect(isEndOfLife({ stock: -1, delivery_dates_no_stock: "100" })).toBe(true);
     expect(isEndOfLife({ stock: 1, delivery_dates_no_stock: 100 })).toBe(false);
     expect(isEndOfLife({ stock: 0, delivery_dates_no_stock: 99 })).toBe(false);
+  });
+
+  it("checks whether a product state is active", () => {
+    expect(isProductActive("active")).toBe(true);
+    expect(isProductActive("Active")).toBe(true);
+    expect(isProductActive(undefined)).toBe(true);
+    expect(isProductActive("inactive")).toBe(false);
+    expect(isProductActive("draft")).toBe(false);
+    expect(isProductActive("retired")).toBe(false);
+    expect(isProductActive("")).toBe(false);
+    expect(isProductActive(null)).toBe(false);
   });
 });
 

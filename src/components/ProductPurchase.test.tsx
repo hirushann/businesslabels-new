@@ -332,4 +332,53 @@ describe("ProductPurchase packaging & quantity component tests", () => {
     expect(input.value).toBe("24");
     expect(screen.getAllByText("24 rollen bestellen")[0]).toBeDefined();
   });
+
+  it("disables Add to Cart buttons when product state is not active", () => {
+    render(
+      <ProductPurchase
+        id="inactive-1"
+        name="Inactive Labelprinter"
+        price={249}
+        inStock={true}
+        stock={10}
+        state="inactive"
+        packingGroup={null}
+        allowSingulars={false}
+        isLabelProduct={false}
+      />
+    );
+
+    const buttons = screen
+      .getAllByText("In winkelwagen")
+      .map((el) => el.closest("button") as HTMLButtonElement);
+    expect(buttons.length).toBeGreaterThan(0);
+    for (const button of buttons) {
+      expect(button.disabled).toBe(true);
+      fireEvent.click(button);
+    }
+    expect(mockAddItem).not.toHaveBeenCalled();
+    expect(mockOpenCart).not.toHaveBeenCalled();
+  });
+
+  it("enables Add to Cart buttons when product state is active", () => {
+    render(
+      <ProductPurchase
+        id="active-1"
+        name="Active Labelprinter"
+        price={249}
+        inStock={true}
+        stock={10}
+        state="active"
+        packingGroup={null}
+        allowSingulars={false}
+        isLabelProduct={false}
+      />
+    );
+
+    const button = screen.getAllByText("In winkelwagen")[0].closest("button") as HTMLButtonElement;
+    expect(button.disabled).toBe(false);
+    fireEvent.click(button);
+    expect(mockAddItem).toHaveBeenCalledTimes(1);
+    expect(mockOpenCart).toHaveBeenCalledTimes(1);
+  });
 });

@@ -43,6 +43,15 @@ export function isEndOfLife({ stock, delivery_dates_no_stock }: StockStatusParam
   return stockCount !== null && stockCount <= 0 && toFiniteNumber(delivery_dates_no_stock) === 100;
 }
 
+/**
+ * Whether a product's `state` allows ordering.
+ * Defaults to active when `state` is omitted (`undefined`); otherwise requires `"active"`.
+ */
+export function isProductActive(state?: string | null): boolean {
+  if (state === undefined) return true;
+  return typeof state === "string" && state.trim().toLowerCase() === "active";
+}
+
 export type StockStatus = "in_stock" | "backorder" | "end_of_life" | "out_of_stock";
 
 /**
